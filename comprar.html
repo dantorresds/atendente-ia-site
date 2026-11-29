@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprar licença | Atendente IA</title>
+<meta name="description" content="Compre a licença do Atendente IA pelo site: escolha o plano, informe o número de WhatsApp e pague.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="marca" href="./">🤖 Atendente IA</a>
+    <nav><a href="./">Início</a><a href="afiliados.html">Afiliados</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></nav>
+  </header>
+  <article>
+    <h1>Comprar licença</h1>
+    <p class="sub">Cada licença vale para <strong>1 número de WhatsApp</strong> (com até 3 personas nele). Para 2 ou 3 números, faça uma compra para cada número.</p>
+
+    <div id="indisp" class="aviso erro" role="alert" hidden>Compra pelo site ainda não disponível. Compre pelo app.</div>
+
+    <section id="telaForm" hidden>
+      <p id="refInfo" class="aviso ok" hidden></p>
+      <form id="form" class="f" novalidate>
+        <fieldset class="campo" style="border:0;padding:0;margin:0">
+          <legend style="font-weight:600;margin-bottom:6px">Plano</legend>
+          <div id="planos" style="display:grid;gap:10px" role="radiogroup" aria-label="Plano"><p class="sub">Carregando planos...</p></div>
+        </fieldset>
+        <div class="campo"><label for="nome">Seu nome</label><input id="nome" type="text" autocomplete="name" maxlength="80" required></div>
+        <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" maxlength="120" required>
+          <p class="dica">Usado para o recibo e para recuperar a licença.</p></div>
+        <div class="campo"><label for="numero">WhatsApp da loja (com DDD)</label><input id="numero" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 91234-5678" required>
+          <p class="dica">Este é o número que vai usar o atendente. <strong>Cada licença vale para 1 número.</strong> Para usar outro número, é preciso outra licença.</p></div>
+        <p id="erro" class="aviso erro" role="alert" hidden></p>
+        <button class="btn" id="pagar" type="submit">Pagar</button>
+        <p class="nota">Você será levado à página de pagamento (Pix ou cartão). Direito de arrependimento de 7 dias, conforme os <a href="termos.html">Termos</a>.</p>
+      </form>
+    </section>
+
+    <section id="telaPedido" hidden aria-live="polite">
+      <div id="aguardando">
+        <h2>Aguardando pagamento</h2>
+        <p>Assim que o pagamento for confirmado, sua licença aparece aqui. Esta página confere sozinha a cada 10 segundos.</p>
+        <p><a class="btn" id="abrirPag" href="#" target="_blank" rel="noopener">Abrir página de pagamento</a></p>
+      </div>
+      <div id="pago" hidden>
+        <h2>Licença ativa</h2>
+        <p>Pagamento confirmado. Seu código de licença:</p>
+        <div class="codigo" id="codigo"></div>
+        <p id="vence" class="nota" style="text-align:left"></p>
+        <p><button class="btn sec peq" id="copiar" type="button">Copiar código</button> <span id="copiado" role="status"></span></p>
+        <h3>Como usar</h3>
+        <ol>
+          <li>Instale o app Atendente IA no celular da loja.</li>
+          <li>Conecte o número comprado e a licença ativa sozinha.</li>
+          <li>Se precisar, cole o código no Início do app.</li>
+        </ol>
+      </div>
+      <div id="falhou" hidden>
+        <h2>Não conseguimos confirmar</h2>
+        <p>O pagamento não foi concluído. Você pode tentar de novo.</p>
+      </div>
+      <p id="erroPedido" class="aviso erro" role="alert" hidden></p>
+      <p><button class="btn sec peq" id="nova" type="button">Fazer outra compra</button></p>
+    </section>
+  </article>
+  <footer>Atendente IA · <a href="./">Início</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></footer>
+</main>
+<script src="app.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var CHAVE = "aia_pedido";
+  var timer = null, planos = [];
+
+  function mostra(tela) {
+    $("telaForm").hidden = tela !== "form";
+    $("telaPedido").hidden = tela !== "pedido";
+    $("indisp").hidden = tela !== "indisp";
+  }
+  function erro(el, msg) { el.textContent = msg || ""; el.hidden = !msg; }
+
+  function nomePlano(p) { return p.dias === 0 ? "Vitalícia (pagamento único)" : p.nome + (p.dias ? " (" + p.dias + " dias)" : ""); }
+
+  function desenhaPlanos() {
+    var box = $("planos");
+    box.innerHTML = "";
+    planos.forEach(function (p, i) {
+      var l = document.createElement("label");
+      l.className = "opcao-plano";
+      l.innerHTML = '<input type="radio" name="plano" value="' + AIA.esc(p.id) + '"' + (i === 0 ? " checked" : "") + '><span>' + AIA.esc(nomePlano(p)) + '</span><span class="p">' + AIA.reais(p.preco_centavos) + '</span>';
+      box.appendChild(l);
+    });
+    marcaSel();
+  }
+  function marcaSel() {
+    Array.prototype.forEach.call(document.querySelectorAll(".opcao-plano"), function (l) {
+      l.classList.toggle("sel", l.querySelector("input").checked);
+    });
+  }
+  $("planos").addEventListener("change", marcaSel);
+
+  $("numero").addEventListener("input", function () { this.value = AIA.maskTelefone(this.value); });
+
+  function carregaPlanos() {
+    var ref = AIA.getRef();
+    return AIA.api("/planos" + (ref ? "?ref=" + encodeURIComponent(ref) : "")).then(function (r) {
+      if (!r.ok || !r.data || !r.data.planos) throw new Error("indisponivel");
+      planos = r.data.planos.filter(function (p) { return p.ativo; });
+      if (!planos.length) throw new Error("indisponivel");
+      desenhaPlanos();
+      if (ref) { $("refInfo").textContent = "Você está comprando pelo link de um parceiro. O preço da vitalícia já considera isso."; $("refInfo").hidden = false; }
+    });
+  }
+
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    erro($("erro"), "");
+    var sel = document.querySelector("input[name=plano]:checked");
+    var nome = $("nome").value.trim(), email = $("email").value.trim();
+    var num = AIA.telefoneE164($("numero").value);
+    if (!sel) return erro($("erro"), "Escolha um plano.");
+    if (nome.length < 2) return erro($("erro"), "Informe seu nome.");
+    if (!AIA.validaEmail(email)) return erro($("erro"), "Informe um e-mail válido.");
+    if (!num) return erro($("erro"), "Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.");
+    var corpo = { plano: sel.value, numeros: [num], nome: nome, email: email, origem: "site" };
+    var ref = AIA.getRef();
+    if (ref) corpo.ref = ref;
+    var b = $("pagar"); b.disabled = true; b.textContent = "Gerando pagamento...";
+    AIA.api("/comprar", { method: "POST", body: corpo }).then(function (r) {
+      if (!r.ok || !r.data || !r.data.pedido) { erro($("erro"), AIA.msgErro(r)); return; }
+      var ped = { pedido: r.data.pedido, url: r.data.url, ts: Date.now() };
+      AIA.lsSet(CHAVE, JSON.stringify(ped));
+      mostraPedido(ped);
+      if (ped.url) { try { window.open(ped.url, "_blank", "noopener"); } catch (e) { /* o botão cobre */ } }
+    }, function () { erro($("erro"), "Não foi possível falar com o servidor. Tente de novo em instantes."); })
+    .then(function () { b.disabled = false; b.textContent = "Pagar"; });
+  });
+
+  function mostraPedido(ped) {
+    mostra("pedido");
+    $("aguardando").hidden = false; $("pago").hidden = true; $("falhou").hidden = true; erro($("erroPedido"), "");
+    if (ped.url) $("abrirPag").href = ped.url;
+    $("abrirPag").hidden = !ped.url;
+    confere(ped);
+    clearInterval(timer);
+    timer = setInterval(function () { confere(ped); }, 10000);
+  }
+
+  function confere(ped) {
+    AIA.api("/pedido/" + encodeURIComponent(ped.pedido)).then(function (r) {
+      if (!r.ok || !r.data) {
+        if (r.status === 404) { AIA.lsDel(CHAVE); clearInterval(timer); iniciaForm(); }
+        return;
+      }
+      erro($("erroPedido"), "");
+      var s = r.data.status;
+      if (s === "pago") {
+        clearInterval(timer);
+        $("aguardando").hidden = true; $("pago").hidden = false;
+        $("codigo").textContent = r.data.licenca || "";
+        $("vence").textContent = r.data.vence ? "Vale até " + new Date(r.data.vence).toLocaleDateString("pt-BR") + "." : "Licença vitalícia, sem vencimento.";
+      } else if (s === "erro") {
+        clearInterval(timer);
+        $("aguardando").hidden = true; $("falhou").hidden = false;
+      }
+    }, function () { erro($("erroPedido"), "Sem conexão com o servidor agora. Vamos tentar de novo."); });
+  }
+
+  $("copiar").addEventListener("click", function () {
+    var t = $("codigo").textContent;
+    var ok = function () { $("copiado").textContent = "Copiado."; };
+    var falha = function () { $("copiado").textContent = "Selecione o código e copie manualmente."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, falha); else falha();
+  });
+
+  $("nova").addEventListener("click", function () { AIA.lsDel(CHAVE); clearInterval(timer); iniciaForm(); });
+
+  function iniciaForm() {
+    mostra("form");
+    carregaPlanos().catch(function () { mostra("indisp"); });
+  }
+
+  var salvo = null;
+  try { salvo = JSON.parse(AIA.lsGet(CHAVE) || "null"); } catch (e) { salvo = null; }
+  if (salvo && salvo.pedido && Date.now() - salvo.ts < 7 * 86400000) mostraPedido(salvo); else iniciaForm();
+})();
+</script>
+</body>
+</html>

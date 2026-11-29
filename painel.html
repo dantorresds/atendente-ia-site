@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do afiliado | Atendente IA</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="marca" href="./">🤖 Atendente IA</a>
+    <nav><a href="./">Início</a><a href="afiliados.html">Cadastro</a><a href="termos-afiliados.html">Termos de afiliados</a></nav>
+  </header>
+  <article>
+    <h1>Painel do afiliado</h1>
+
+    <section id="telaLogin" hidden>
+      <p class="sub">Entre com o e-mail e a senha do seu cadastro. Ainda não é afiliado? <a href="afiliados.html">Cadastre-se</a>.</p>
+      <form id="formLogin" class="f" novalidate>
+        <div class="campo"><label for="lemail">E-mail</label><input id="lemail" type="email" autocomplete="username" required></div>
+        <div class="campo"><label for="lsenha">Senha</label><input id="lsenha" type="password" autocomplete="current-password" required></div>
+        <p id="erroLogin" class="aviso erro" role="alert" hidden></p>
+        <button class="btn" id="entrar" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="telaPainel" hidden>
+      <p id="erroPainel" class="aviso erro" role="alert" hidden></p>
+      <p id="ola" class="sub"></p>
+
+      <h2>Seu link</h2>
+      <div class="copia">
+        <input id="link" type="text" readonly aria-label="Seu link de afiliado" class="campo" style="padding:12px;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit">
+        <button class="btn sec peq" id="copiarLink" type="button">Copiar</button>
+        <a class="btn peq" id="zap" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+      </div>
+      <p id="copiado" role="status" class="nota" style="text-align:left"></p>
+
+      <h2>Resultados</h2>
+      <div class="totais">
+        <div class="item"><h3>Cliques (total)</h3><p id="cTotal">0</p></div>
+        <div class="item"><h3>Cliques (30 dias)</h3><p id="cMes">0</p></div>
+        <div class="item"><h3>Vendas</h3><p id="nVendas">0</p></div>
+        <div class="item"><h3>Preço da vitalícia</h3><p id="precoAtual"></p></div>
+      </div>
+
+      <h3>Comissões por situação</h3>
+      <div class="totais">
+        <div class="item"><h3>Pendente</h3><p id="tPendente"></p></div>
+        <div class="item"><h3>Liberada</h3><p id="tLiberada"></p></div>
+        <div class="item"><h3>Paga</h3><p id="tPaga"></p></div>
+        <div class="item"><h3>Cancelada</h3><p id="tCancelada"></p></div>
+      </div>
+      <p class="nota" style="text-align:left">Pendente: dentro dos 7 dias de arrependimento. Liberada: pronta para o repasse semanal por Pix (a partir de R$ 10).</p>
+
+      <h3>Vendas</h3>
+      <div class="rolagem">
+        <table class="tabela">
+          <thead><tr><th scope="col">Data</th><th scope="col">Plano</th><th scope="col">Valor</th><th scope="col">Comissão</th><th scope="col">Situação</th></tr></thead>
+          <tbody id="vendas"></tbody>
+        </table>
+      </div>
+      <p id="semVendas" class="sub" hidden>Nenhuma venda ainda.</p>
+
+      <h2>Meus dados</h2>
+      <form id="formPerfil" class="f" novalidate>
+        <div class="campo"><label for="pnome">Nome</label><input id="pnome" type="text" maxlength="80" required></div>
+        <div class="campo"><label for="ppix">Chave Pix (do próprio afiliado)</label><input id="ppix" type="text" maxlength="100" required></div>
+        <div class="campo"><label for="ppreco">Preço da vitalícia no seu link (R$)</label><input id="ppreco" type="text" inputmode="decimal" required><p class="dica">Mínimo R$ 31,00. Vale para novas vendas.</p></div>
+        <p id="erroPerfil" class="aviso erro" role="alert" hidden></p>
+        <p id="okPerfil" class="aviso ok" role="status" hidden>Dados salvos.</p>
+        <button class="btn" id="salvar" type="submit">Salvar</button>
+      </form>
+
+      <h2>Textos prontos para divulgar</h2>
+      <p class="sub">Use o seu link no lugar de [LINK] (já vai preenchido ao copiar). Fale só o que o app faz de verdade e não prometa resultado de vendas.</p>
+      <div id="textos"></div>
+
+      <p><button class="btn sec peq" id="sair" type="button">Sair</button></p>
+    </section>
+  </article>
+  <footer>Atendente IA · <a href="./">Início</a> · <a href="termos-afiliados.html">Termos de afiliados</a> · <a href="privacidade.html">Privacidade</a></footer>
+</main>
+<script src="app.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var TOKEN = "aia_token";
+  var token = null, linkAtual = "";
+
+  function tela(t) { $("telaLogin").hidden = t !== "login"; $("telaPainel").hidden = t !== "painel"; }
+  function erro(el, m) { el.textContent = m || ""; el.hidden = !m; }
+
+  function saiLocal() { AIA.lsDel(TOKEN); token = null; tela("login"); }
+
+  function sessaoExpirou() { saiLocal(); erro($("erroLogin"), "Sua sessão expirou. Entre de novo."); }
+
+  $("formLogin").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    erro($("erroLogin"), "");
+    var email = $("lemail").value.trim(), senha = $("lsenha").value;
+    if (!AIA.validaEmail(email) || !senha) return erro($("erroLogin"), "Informe e-mail e senha.");
+    var b = $("entrar"); b.disabled = true;
+    AIA.api("/afiliados/login", { method: "POST", body: { email: email, senha: senha } }).then(function (r) {
+      if (r.ok && r.data && r.data.token) { token = r.data.token; AIA.lsSet(TOKEN, token); $("lsenha").value = ""; carrega(); }
+      else erro($("erroLogin"), r.status === 401 || r.status === 403 ? "E-mail ou senha incorretos." : AIA.msgErro(r));
+    }, function () { erro($("erroLogin"), "Painel ainda não disponível. Tente de novo em breve."); })
+    .then(function () { b.disabled = false; });
+  });
+
+  var STATUS = { pendente: "Pendente", liberada: "Liberada", paga: "Paga", cancelada: "Cancelada" };
+
+  function carrega() {
+    AIA.api("/afiliados/painel", { token: token }).then(function (r) {
+      if (r.status === 401) return sessaoExpirou();
+      if (!r.ok || !r.data) { tela("login"); return erro($("erroLogin"), AIA.msgErro(r)); }
+      desenha(r.data); tela("painel");
+    }, function () { tela("login"); erro($("erroLogin"), "Painel ainda não disponível. Tente de novo em breve."); });
+  }
+
+  function desenha(d) {
+    var p = d.perfil || {};
+    linkAtual = d.link || "";
+    $("ola").textContent = "Olá, " + (p.nome || "") + ".";
+    $("link").value = linkAtual;
+    $("zap").href = "https://wa.me/?text=" + encodeURIComponent("Conheça o Atendente IA, um app que atende os clientes do WhatsApp da sua loja com inteligência artificial: " + linkAtual);
+    $("cTotal").textContent = (d.cliques && d.cliques.total) || 0;
+    $("cMes").textContent = (d.cliques && d.cliques.ultimos30) || 0;
+    var vendas = d.vendas || [];
+    $("nVendas").textContent = vendas.length;
+    $("precoAtual").textContent = AIA.reaisExato(p.preco_vitalicia_centavos);
+    var t = d.totais || {};
+    $("tPendente").textContent = AIA.reaisExato(t.pendente);
+    $("tLiberada").textContent = AIA.reaisExato(t.liberada);
+    $("tPaga").textContent = AIA.reaisExato(t.paga);
+    $("tCancelada").textContent = AIA.reaisExato(t.cancelada);
+    var tb = $("vendas"); tb.innerHTML = "";
+    vendas.forEach(function (v) {
+      var dt = v.data ? new Date(v.data).toLocaleDateString("pt-BR") : "";
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + AIA.esc(dt) + "</td><td>" + AIA.esc(v.plano) + "</td><td>" + AIA.reaisExato(v.valor_centavos) + "</td><td>" + AIA.reaisExato(v.comissao_centavos) + "</td><td>" + AIA.esc(STATUS[v.status] || v.status) + "</td>";
+      tb.appendChild(tr);
+    });
+    $("semVendas").hidden = vendas.length > 0;
+    $("pnome").value = p.nome || "";
+    $("ppix").value = p.chave_pix || "";
+    $("ppreco").value = ((p.preco_vitalicia_centavos || 0) / 100).toFixed(2).replace(".", ",");
+    textos();
+  }
+
+  var MODELOS = [
+    "Você tem uma loja e perde tempo respondendo o WhatsApp? O Atendente IA é um app para Android que responde seus clientes com inteligência artificial, seguindo as instruções que você escreve. Dá para conhecer aqui: [LINK]",
+    "Uso e recomendo o Atendente IA: ele atende o WhatsApp da loja a qualquer hora, e você assume a conversa quando quiser. Cada licença vale para 1 número. Detalhes e preços: [LINK]",
+    "Se você vende pelo WhatsApp, vale conhecer o Atendente IA. Não é um app oficial do WhatsApp e não garante vendas, mas ajuda a responder mais rápido e organizar os clientes. Veja como funciona: [LINK]"
+  ];
+
+  function textos() {
+    var box = $("textos"); box.innerHTML = "";
+    MODELOS.forEach(function (m, i) {
+      var txt = m.replace("[LINK]", linkAtual);
+      var w = document.createElement("div");
+      var pre = document.createElement("div"); pre.className = "texto-pronto"; pre.textContent = txt;
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn sec peq"; b.textContent = "Copiar texto " + (i + 1);
+      b.addEventListener("click", function () { copia(txt, b); });
+      w.appendChild(pre); w.appendChild(b); box.appendChild(w);
+    });
+  }
+
+  function copia(txt, btn) {
+    var antes = btn.textContent;
+    var ok = function () { btn.textContent = "Copiado"; setTimeout(function () { btn.textContent = antes; }, 1800); };
+    var falha = function () { $("copiado").textContent = "Não foi possível copiar. Selecione e copie manualmente."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, falha); else falha();
+  }
+
+  $("copiarLink").addEventListener("click", function () { copia(linkAtual, this); });
+
+  $("formPerfil").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    erro($("erroPerfil"), ""); $("okPerfil").hidden = true;
+    var nome = $("pnome").value.trim(), pix = $("ppix").value.trim(), c = AIA.parsePrecoCentavos($("ppreco").value);
+    if (nome.length < 3) return erro($("erroPerfil"), "Informe seu nome.");
+    if (pix.length < 5) return erro($("erroPerfil"), "Informe sua chave Pix.");
+    if (c === null || c < AIA.PRECO_MIN_CENTAVOS) return erro($("erroPerfil"), "O preço mínimo é R$ 31,00.");
+    var b = $("salvar"); b.disabled = true;
+    AIA.api("/afiliados/perfil", { method: "PUT", token: token, body: { nome: nome, chave_pix: pix, preco_vitalicia_centavos: c } }).then(function (r) {
+      if (r.status === 401) return sessaoExpirou();
+      if (r.ok) { $("okPerfil").hidden = false; carrega(); } else erro($("erroPerfil"), AIA.msgErro(r));
+    }, function () { erro($("erroPerfil"), "Não foi possível salvar agora. Tente de novo."); })
+    .then(function () { b.disabled = false; });
+  });
+
+  $("sair").addEventListener("click", function () {
+    var t = token;
+    saiLocal();
+    if (t) AIA.api("/afiliados/sair", { method: "POST", token: t, body: {} }).catch(function () { /* já saiu localmente */ });
+  });
+
+  token = AIA.lsGet(TOKEN);
+  if (token) carrega(); else tela("login");
+})();
+</script>
+</body>
+</html>

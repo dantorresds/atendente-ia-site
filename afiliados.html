@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seja afiliado | Atendente IA</title>
+<meta name="description" content="Programa de afiliados do Atendente IA: divulgue com seu link e receba comissão pelas vendas.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="marca" href="./">🤖 Atendente IA</a>
+    <nav><a href="./">Início</a><a href="painel.html">Entrar no painel</a><a href="termos-afiliados.html">Termos de afiliados</a></nav>
+  </header>
+  <article>
+    <h1>Seja afiliado do Atendente IA</h1>
+    <p class="sub">Divulgue com o seu link e receba comissão pelas licenças vendidas. Cadastro gratuito.</p>
+
+    <h2>Como você ganha</h2>
+    <ul>
+      <li><strong>Licença vitalícia:</strong> a vitalícia de lançamento custa R$ 30 direto. Pelo seu link, o preço é o que você definir (mínimo R$ 31) e <strong>você fica com a diferença sobre R$ 30</strong>.</li>
+      <li><strong>Mensal (R$ 20):</strong> você ganha <strong>50% de toda mensalidade</strong>, ou seja, R$ 10 por mês, enquanto o cliente continuar renovando.</li>
+      <li><strong>Cliente fixo:</strong> o cliente fica ligado ao primeiro afiliado que o trouxe.</li>
+    </ul>
+
+    <h2>Exemplos</h2>
+    <div class="grade dois">
+      <div class="item"><h3>Vitalícia a R$ 47</h3><p>O cliente paga R$ 47. Você ganha R$ 17 (R$ 47 menos R$ 30).</p></div>
+      <div class="item"><h3>Mensal</h3><p>Cada mensalidade paga rende R$ 10 a você, enquanto o cliente renovar.</p></div>
+    </div>
+    <p class="nota" style="text-align:left">Exemplos de como o cálculo funciona; não são promessa de ganho. Quanto você vende depende só do seu trabalho.</p>
+
+    <h2>Prazos</h2>
+    <ul>
+      <li>A comissão fica <strong>pendente por 7 dias</strong> (prazo de arrependimento do cliente) e é <strong>liberada no 8º dia</strong>.</li>
+      <li>Se a compra for reembolsada nesse prazo, a comissão é cancelada.</li>
+      <li>O repasse é <strong>semanal, por Pix</strong>, a partir de <strong>R$ 10</strong> liberados.</li>
+    </ul>
+
+    <h2 id="cadastro">Cadastro</h2>
+    <p id="ok" class="aviso ok" role="status" hidden>Cadastro feito. <a href="painel.html">Entre no painel</a> com seu e-mail e senha para pegar o seu link.</p>
+    <p id="indisp" class="aviso erro" role="alert" hidden>Cadastro de afiliados ainda não disponível. Volte em breve.</p>
+    <form id="form" class="f" novalidate>
+      <div class="campo"><label for="nome">Nome completo</label><input id="nome" type="text" autocomplete="name" maxlength="80" required><p class="erro-campo" id="e_nome" hidden></p></div>
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" maxlength="120" required><p class="erro-campo" id="e_email" hidden></p></div>
+      <div class="campo"><label for="whatsapp">WhatsApp (com DDD)</label><input id="whatsapp" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 91234-5678" required><p class="erro-campo" id="e_whatsapp" hidden></p></div>
+      <div class="campo"><label for="cpf">CPF</label><input id="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required><p class="dica">Usado para pagar as comissões. A chave Pix deve ser sua.</p><p class="erro-campo" id="e_cpf" hidden></p></div>
+      <div class="campo"><label for="chave_pix">Chave Pix</label><input id="chave_pix" type="text" autocomplete="off" maxlength="100" required><p class="erro-campo" id="e_chave_pix" hidden></p></div>
+      <div class="campo"><label for="slug">Nome do seu link</label><input id="slug" type="text" autocomplete="off" maxlength="30" placeholder="meu-nome" required>
+        <p class="dica">Seu link ficará <span id="previa">.../a/meu-nome</span>. Use letras minúsculas, números e hífen (3 a 30 caracteres).</p><p class="erro-campo" id="e_slug" hidden></p></div>
+      <div class="campo"><label for="preco">Preço da vitalícia no seu link (R$)</label><input id="preco" type="text" inputmode="decimal" placeholder="47,00" required>
+        <p class="dica">Mínimo R$ 31,00. Você ganha a diferença sobre R$ 30. <span id="ganho"></span></p><p class="erro-campo" id="e_preco" hidden></p></div>
+      <div class="campo"><label for="senha">Senha (mínimo 8 caracteres)</label><input id="senha" type="password" autocomplete="new-password" maxlength="100" required><p class="erro-campo" id="e_senha" hidden></p></div>
+      <div class="campo check"><label><input id="aceite" type="checkbox"><span>Li e aceito os <a href="termos-afiliados.html" target="_blank" rel="noopener">Termos de afiliados</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label><p class="erro-campo" id="e_aceite" hidden></p></div>
+      <p id="erro" class="aviso erro" role="alert" hidden></p>
+      <button class="btn" id="enviar" type="submit">Criar cadastro de afiliado</button>
+    </form>
+    <p>Já é afiliado? <a href="painel.html">Entrar no painel</a>.</p>
+  </article>
+  <footer>Atendente IA · <a href="./">Início</a> · <a href="termos-afiliados.html">Termos de afiliados</a> · <a href="privacidade.html">Privacidade</a></footer>
+</main>
+<script src="app.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var campos = ["nome", "email", "whatsapp", "cpf", "chave_pix", "slug", "preco", "senha", "aceite"];
+
+  function setErro(c, msg) { var e = $("e_" + c); e.textContent = msg || ""; e.hidden = !msg; if (msg) $(c).setAttribute("aria-invalid", "true"); else $(c).removeAttribute("aria-invalid"); return !msg; }
+
+  $("whatsapp").addEventListener("input", function () { this.value = AIA.maskTelefone(this.value); });
+  $("cpf").addEventListener("input", function () { this.value = AIA.maskCPF(this.value); });
+  $("slug").addEventListener("input", function () {
+    this.value = this.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    $("previa").textContent = location.origin + location.pathname.replace(/[^\/]*$/, "") + "a/" + (this.value || "meu-nome");
+  });
+  $("preco").addEventListener("input", function () {
+    var c = AIA.parsePrecoCentavos(this.value);
+    $("ganho").textContent = c !== null && c >= AIA.PRECO_MIN_CENTAVOS ? "Você ganharia " + AIA.reaisExato(c - AIA.BASE_VITALICIA_CENTAVOS) + " por venda." : "";
+  });
+
+  function valida() {
+    var ok = true;
+    ok = setErro("nome", $("nome").value.trim().length >= 3 ? "" : "Informe seu nome completo.") && ok;
+    ok = setErro("email", AIA.validaEmail($("email").value) ? "" : "Informe um e-mail válido.") && ok;
+    ok = setErro("whatsapp", AIA.telefoneE164($("whatsapp").value) ? "" : "Informe o WhatsApp com DDD.") && ok;
+    ok = setErro("cpf", AIA.validaCPF($("cpf").value) ? "" : "CPF inválido.") && ok;
+    ok = setErro("chave_pix", $("chave_pix").value.trim().length >= 5 ? "" : "Informe sua chave Pix.") && ok;
+    ok = setErro("slug", AIA.validaSlug($("slug").value) ? "" : "Use de 3 a 30 caracteres: letras minúsculas, números e hífen.") && ok;
+    var c = AIA.parsePrecoCentavos($("preco").value);
+    ok = setErro("preco", c !== null && c >= AIA.PRECO_MIN_CENTAVOS ? "" : "O preço mínimo é R$ 31,00.") && ok;
+    ok = setErro("senha", $("senha").value.length >= 8 ? "" : "A senha precisa ter pelo menos 8 caracteres.") && ok;
+    ok = setErro("aceite", $("aceite").checked ? "" : "É preciso aceitar os termos para continuar.") && ok;
+    return ok;
+  }
+
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    $("erro").hidden = true;
+    if (!valida()) { var p = document.querySelector("[aria-invalid=true]"); if (p) p.focus(); return; }
+    var b = $("enviar"); b.disabled = true; b.textContent = "Enviando...";
+    AIA.api("/afiliados/cadastro", { method: "POST", body: {
+      nome: $("nome").value.trim(), email: $("email").value.trim(), whatsapp: AIA.telefoneE164($("whatsapp").value),
+      cpf: AIA.soDigitos($("cpf").value), chave_pix: $("chave_pix").value.trim(), slug: $("slug").value,
+      preco_vitalicia_centavos: AIA.parsePrecoCentavos($("preco").value), senha: $("senha").value, aceite: true
+    } }).then(function (r) {
+      if (r.ok && r.data && r.data.ok) { $("form").hidden = true; $("ok").hidden = false; $("ok").scrollIntoView(); return; }
+      $("erro").textContent = AIA.msgErro(r); $("erro").hidden = false;
+    }, function () { $("indisp").hidden = false; })
+    .then(function () { b.disabled = false; b.textContent = "Criar cadastro de afiliado"; });
+  });
+})();
+</script>
+</body>
+</html>

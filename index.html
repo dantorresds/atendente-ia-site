@@ -11,7 +11,7 @@
 <main>
   <header>
     <a class="marca" href="./">🤖 Atendente IA</a>
-    <nav><a href="#precos">Preços</a><a href="#faq">Dúvidas</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></nav>
+    <nav><a href="#precos">Preços</a><a href="#faq">Dúvidas</a><a href="afiliados.html">Afiliados</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></nav>
   </header>
   <article>
     <section class="hero">
@@ -19,6 +19,7 @@
       <p class="sub">Aplicativo Android que roda no celular da sua loja e responde seus clientes com inteligência artificial, seguindo as suas instruções.</p>
       <div class="botoes">
         <a class="btn" href="https://github.com/dantorresds/atendente-ia-site/releases/latest">Baixar o app (Android)</a>
+        <a class="btn sec" href="comprar.html" data-ref-link>Comprar no site</a>
         <a class="btn sec" href="#precos">Ver preços</a>
       </div>
       <p class="nota">Para instalar, o Android pede para permitir "instalar apps desconhecidos" no navegador ou no gerenciador de arquivos.</p>
@@ -100,7 +101,8 @@
       <div class="plano destaque">
         <span class="tag">Oferta de lançamento</span>
         <h3>Licença vitalícia</h3>
-        <div class="preco">R$ 30 <small>pagamento único</small></div>
+        <div class="preco"><span id="precoVit">R$ 30</span> <small>pagamento único</small></div>
+        <p class="nota" id="precoAfil" hidden>Preço pelo link do seu parceiro.</p>
         <ul>
           <li>Sem mensalidade e sem data de vencimento</li>
           <li>Preço de lançamento, por tempo limitado</li>
@@ -117,7 +119,8 @@
         </ul>
       </div>
     </div>
-    <p><strong>Como comprar:</strong> baixe e instale o app, conecte o WhatsApp da loja e, no Início, toque em <strong>Comprar licença</strong>. Escolha o plano e pague pela InfinitePay (Pix ou cartão). A licença ativa sozinha.</p>
+    <p><strong>Como comprar:</strong> pelo site, em <a href="comprar.html" data-ref-link>Comprar no site</a>, ou pelo app: baixe e instale, conecte o WhatsApp da loja e, no Início, toque em <strong>Comprar licença</strong>. Escolha o plano e pague pela InfinitePay (Pix ou cartão). Ao conectar o número comprado, a licença ativa sozinha.</p>
+    <div class="botoes"><a class="btn" href="comprar.html" data-ref-link>Comprar no site</a></div>
     <p class="nota">Direito de arrependimento de 7 dias com reembolso, conforme os <a href="termos.html">Termos</a>. Serviços de terceiros, como a chave do Gemini, não estão inclusos.</p>
 
     <h2>Como a sua loja pode receber</h2>
@@ -126,6 +129,9 @@
       <li><strong>Pix pela chave da loja</strong>: o QR é enviado no chat e você confirma o pagamento.</li>
       <li><strong>Dinheiro</strong> na retirada ou na entrega.</li>
     </ul>
+
+    <h2 id="afiliado">Seja afiliado</h2>
+    <p>Divulgue o Atendente IA com o seu link e receba comissão por venda: a diferença sobre R$ 30 na vitalícia e 50% de cada mensalidade. <a href="afiliados.html">Conheça o programa</a> e leia os <a href="termos-afiliados.html">Termos de afiliados</a>.</p>
 
     <h2 id="faq">Perguntas frequentes</h2>
     <details><summary>Preciso de computador?</summary><p>Não. Tudo é feito pelo app, no celular Android da loja.</p></details>
@@ -141,7 +147,21 @@
       <p class="nota">Dúvidas? Abra um chamado em <a href="https://github.com/dantorresds/atendente-ia-site/issues">github.com/dantorresds/atendente-ia-site/issues</a>.</p>
     </section>
   </article>
-  <footer>Atendente IA · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></footer>
+  <footer>Atendente IA · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · <a href="afiliados.html">Afiliados</a> · <a href="termos-afiliados.html">Termos de afiliados</a></footer>
 </main>
+<script src="app.js"></script>
+<script>
+(function () {
+  var ref = AIA.capturaRefDaUrl();
+  if (!ref) return;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ref-link]"), function (a) { a.href = AIA.linkComRef(a.getAttribute("href")); });
+  AIA.api("/afiliado/" + encodeURIComponent(ref)).then(function (r) {
+    if (r.status === 404) { AIA.limpaRef(); Array.prototype.forEach.call(document.querySelectorAll("[data-ref-link]"), function (a) { a.href = "comprar.html"; }); return; }
+    if (!r.ok || !r.data || !r.data.ativo || !r.data.preco_vitalicia_centavos) return;
+    document.getElementById("precoVit").textContent = AIA.reais(r.data.preco_vitalicia_centavos);
+    document.getElementById("precoAfil").hidden = false;
+  }, function () { /* sem API: mantém o preço padrão */ });
+})();
+</script>
 </body>
 </html>

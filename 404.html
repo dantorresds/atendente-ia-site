@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada | Atendente IA</title>
+<meta name="robots" content="noindex">
+<script>
+/* Em /a/<slug> o caminho é aninhado: define a base para achar estilo.css e app.js. */
+(function () {
+  var p = location.pathname, base = "/";
+  var m = p.match(/^(.*\/)a\/[^\/]*\/?$/);
+  if (m) base = m[1];
+  else if (/\.github\.io$/.test(location.hostname)) base = "/" + (p.split("/")[1] || "") + "/";
+  document.write('<base href="' + base + '">');
+})();
+</script>
+<link rel="stylesheet" href="estilo.css">
+<script src="app.js"></script>
+</head>
+<body>
+<main>
+  <header><a class="marca" href="./">🤖 Atendente IA</a></header>
+  <article>
+    <h1 id="titulo">Página não encontrada</h1>
+    <p class="sub" id="msg">O endereço que você abriu não existe. <a href="./">Voltar ao início</a>.</p>
+  </article>
+</main>
+<script>
+(function () {
+  var m = location.pathname.match(/^(.*\/)a\/([^\/]+)\/?$/);
+  if (!m) return;
+  var slug = decodeURIComponent(m[2]).toLowerCase();
+  if (!AIA.validaSlug(slug)) return;
+  document.getElementById("titulo").textContent = "Abrindo...";
+  document.getElementById("msg").innerHTML = 'Levando você ao Atendente IA. Se nada acontecer, <a href="' + m[1] + '?ref=' + slug + '">clique aqui</a>.';
+  var novo = AIA.setRefSeNovo(slug);
+  var destino = m[1] + "?ref=" + encodeURIComponent(AIA.getRef() || slug);
+  var ir = function () { location.replace(destino); };
+  if (novo) AIA.enviaClique(slug).then(ir, ir); else ir();
+})();
+</script>
+</body>
+</html>
